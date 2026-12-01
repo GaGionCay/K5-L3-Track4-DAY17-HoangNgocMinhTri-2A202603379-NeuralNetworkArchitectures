@@ -60,3 +60,15 @@ Chỉ `aug2` và `bn` đạt ngưỡng. `aug2` có `val_shift4` cao hơn hẳn (
 Kết quả seed 0 được giữ ở seed 1 và 2. Trên test, ảnh lệch 4 pixel tăng từ 62.82% lên 91.05%, còn ảnh gốc giữ nguyên (98.47 so với 98.50, chênh nhỏ hơn độ lệch chuẩn). Độ lệch chuẩn của shift4 cũng giảm (1.45 xuống 0.60), nên model ổn định hơn với chữ số lệch tâm. Ở seed 1 và 2, `val_acc` của `aug2` vẫn chỉ thấp hơn baseline cùng seed 0.06 và 0.32 điểm, đều trong ngưỡng 0.5.
 
 **Rủi ro còn lại:** augmentation chỉ dạy dịch ±2 pixel theo hai trục, nhưng ảnh thật (chụp phiếu, form viết tay) còn bị **xoay, đổi tỉ lệ, nét dày/mỏng và nền không đều**. Kể cả với dịch đơn thuần, lệch 4 pixel vẫn mất khoảng 7.5 điểm so với ảnh gốc (91.05 so với 98.50), và lệch xa hơn chưa được đo. **Giảm thiểu:** trước khi triển khai, cắt và căn giữa chữ số theo khối tâm như cách MNIST được tạo. Thêm vào tập đánh giá các kiểu biến dạng đó (xoay ±15°, scale 0.8–1.2) cùng một mẫu dữ liệu thật có nhãn. Nếu accuracy giảm, mở rộng augmentation (affine ngẫu nhiên) và theo dõi tỉ lệ dự đoán có độ tự tin thấp khi chạy thật để phát hiện lệch phân phối.
+
+## Phụ lục · Bước 4 diffusion (bonus)
+
+TinyUNet 349,633 tham số (U-Net 28→14→7 với self-attention ở 7×7, TODO-A), train theo DDPM với T = 200 (TODO-D1 `q_sample`, TODO-D2 `diffusion_loss`): `python diffuse.py --epochs 3`, 55,000 ảnh, CPU, 535.6 s. Loss giảm qua 3 epoch: 0.1323 → 0.0422 → 0.0364. Sinh 64 ảnh bằng DDIM (η = 1) với cùng seed:
+
+| Lần gọi mạng | Giây cho 64 ảnh | ms / lần gọi | Ảnh |
+|---|---|---|---|
+| 200 | 12.15 | 60.7 | `samples_200.png` |
+| 20 | 1.33 | 66.3 | `samples_20.png` |
+| 5 | 0.34 | 68.0 | `samples_5.png` |
+
+Thời gian sinh ảnh tỉ lệ gần tuyến tính với số lần gọi mạng (ms/lần gọi gần như cố định ở 61–68 ms), nên 20 bước nhanh hơn 200 bước khoảng 9 lần. Về chất lượng, ở 200 và 20 bước phần lớn ảnh là nét mảnh, liền mạch, nhiều chữ số đọc được (1, 3, 7, 9, 0), dù vẫn có ảnh méo do model nhỏ và chỉ train 3 epoch. Ở 5 bước nét bị nhoè, lấm tấm nhiễu, ít chữ số nhận ra được: mỗi bước DDIM phải nhảy 40 bước của lịch nhiễu nên dự đoán x0 thô hơn. Với model này, 20 bước là điểm cân bằng tốt giữa chất lượng và độ trễ.
