@@ -1,0 +1,4 @@
+model,config,family,seed,permute,n_train,epochs,params,val_acc,val_shift4,test_acc,shift2_acc,shift4_acc,train_s,p50_ms,p95_ms,device,torch
+raw_mlp,default,MLP,0,0,55000,2,50890,0.9482,0.288,0.9552,0.7293,0.3028,2.6,0.043,0.048,cpu,2.15.0+cpu
+raw_mlp,default,MLP,1,0,55000,2,50890,0.9564,0.2824,0.9619,0.7222,0.2894,2.8,0.049,0.059,cpu,2.15.0+cpu
+raw_mlp,default,MLP,2,0,55000,2,50890,0.9524,0.2684,0.9579,0.7132,0.2821,2.7,0.044,0.047,cpu,2.15.0+cpu
